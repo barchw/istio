@@ -1,9 +1,9 @@
 name: Test GCP auth
 
-# WIF provider restricts which ref may assume the identity (assertion.ref ==
-# "refs/heads/gcp-auth-dev"). Auth only succeeds when this workflow runs on the
-# gcp-auth-dev branch; running it from any other ref must fail the auth step.
-# Dispatch it with the branch selector set to gcp-auth-dev to verify.
+# SA gh-gcp-test-ref is bound via exact WIF subject:
+#   repo:kyma-project/istio:ref:refs/heads/gcp-auth-dev
+# Auth only succeeds when dispatched from the gcp-auth-dev branch of this repo.
+# Any other ref or repo produces a different subject and impersonation is denied.
 
 permissions:
   id-token: write
@@ -33,7 +33,7 @@ jobs:
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 #v3
         with:
           workload_identity_provider: "projects/557726257426/locations/global/workloadIdentityPools/github-pool/providers/github-provider"
-          service_account: "gha-istio@sap-se-cx-kyma-goat.iam.gserviceaccount.com"
+          service_account: "gh-gcp-test-ref@sap-se-cx-kyma-goat.iam.gserviceaccount.com"
 
       - name: Verify token works
         shell: bash
